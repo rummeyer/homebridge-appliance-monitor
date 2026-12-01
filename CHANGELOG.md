@@ -6,6 +6,8 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.26.0] — 2026-12-01
+
 ### Added
 
 - ShotTimer 5.24: **Run-out** — how long the pump runs on after the coffee has
