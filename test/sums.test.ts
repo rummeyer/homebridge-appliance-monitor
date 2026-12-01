@@ -169,3 +169,31 @@ test('a run the rules never saw, over before the sums could start it, is told at
   const ends = told.filter(({ event }) => event.kind === 'end').map(({ event }) => event);
   assert.deepEqual(ends, [{ kind: 'end', phase: 'Pumpe', seconds: 7, missed: true }]);
 });
+
+// A step learned before a restart is kept; one outside the band is not taken.
+test('steps kept over a restart', () => {
+  const sums = new HindsightSums([{ name: 'Pumpe', minWatts: 45, maxWatts: 100 }], { Pumpe: 53.6, Other: 10 });
+  assert.deepEqual(sums.steps(), { Pumpe: 53.6 });
+  assert.deepEqual(new HindsightSums([{ name: 'Pumpe', minWatts: 45, maxWatts: 100 }], { Pumpe: 17 }).steps(), {});
+});
+
+// 1.12.2026, 09:27: the pump a second on its own at 57 W, then the heater beside it; after a
+// restart, with the step kept, the clock starts at 4 s, from the pump's own reading.
+test('a coffee beside the heater told from the pump alone before it', () => {
+  const day = Date.parse('2026-12-01T09:26:00+01:00');
+  const at = (s: number) => day + s * 1000;
+  const sums = new HindsightSums([{ name: 'Pumpe', minWatts: 45, maxWatts: 100 }], { Pumpe: 54 });
+  const readings: [number, number][] = [
+    [54, 1238.7], [55, 1237.9], [56, 1236], [57, 1235.7], [58, 1235.2], [59, 1233.8], [60, 1050.2], [61, 37.5],
+    [62, 2.1], [63, 2], [65, 1.9], [67, 2], [68, 1.9], [71, 17.7], [72, 56.7], [73, 531.6], [75, 1291.5], [76, 1296.4],
+  ];
+  const told: { kind: string; seconds: number; at: number }[] = [];
+  for (const [s, w] of readings) {
+    sums.reading(at(s), w);
+    for (const e of sums.due(at(s))) told.push({ kind: e.kind, seconds: e.seconds, at: s });
+  }
+  const start = told.find((e) => e.kind === 'start');
+  assert.ok(start, JSON.stringify(told));
+  assert.equal(start.at, 76);
+  assert.equal(start.seconds, 4);
+});

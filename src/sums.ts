@@ -107,10 +107,37 @@ export function runsBySums(samples: Sample[], step: number): { from: number; unt
     if (run && level.from - run.until <= 2500) {
       run.until = until;
     } else {
-      runs.push({ from: level.from, until });
+      runs.push({ from: startedBefore(samples, level.from, step, tolerance), until });
     }
   }
   return runs;
+}
+
+/** How far back the phase on its own may have begun before the first level with it on top. */
+export const ALONE_BEFORE_MS = 3000;
+
+/**
+ * Where a run whose first level has the phase on top of something really began: at a reading
+ * of the phase alone just before it, risen from rest by its step — the pump a second on its own
+ * before the heater came on beside it, a reading on the way, not a level (1.12.2026: the pump at
+ * 57 W at 09:27:12, the heater with it from 09:27:13; the run taken from 09:27:15, the clock
+ * starting 4 s late).
+ */
+function startedBefore(samples: Sample[], from: number, step: number, tolerance: number): number {
+  const index = samples.findIndex((sample) => sample.at === from);
+  let start = from;
+  for (let i = index - 1; i >= 1; i--) {
+    const { at, watts } = samples[i]!;
+    if (from - at > ALONE_BEFORE_MS) {
+      break;
+    }
+    // Rest beneath: the lowest reading before it, held a moment back.
+    const rest = Math.min(...samples.slice(Math.max(0, i - 3), i).map((s) => s.watts));
+    if (Math.abs(watts - rest - step) <= tolerance) {
+      start = at;
+    }
+  }
+  return start;
 }
 
 /** How much of the draw is kept to look back over: a coffee and the levels around it. */
@@ -181,10 +208,28 @@ export class HindsightSums {
   readonly #recent: Sample[] = [];
   readonly #phases = new Map<string, SumsPhase>();
 
-  constructor(phases: { name: string; minWatts: number; maxWatts?: number }[]) {
+  /**
+   * `steps` are the phases' own steps learned before — kept over a restart, as the next run may
+   * come before one is seen again from rest (1.12.2026: after a restart a step of 17 W learned
+   * from a reading on the way up, and a coffee beside the heater told 15 s late).
+   */
+  constructor(phases: { name: string; minWatts: number; maxWatts?: number }[], steps: Record<string, number> = {}) {
     for (const { name, minWatts, maxWatts } of phases) {
-      this.#phases.set(name, { name, minWatts, maxWatts: maxWatts ?? Infinity, rulesRuns: [], pending: [], told: [] });
+      const step = steps[name];
+      const known = step !== undefined && step >= minWatts && step < (maxWatts ?? Infinity) ? step : undefined;
+      this.#phases.set(name, { name, minWatts, maxWatts: maxWatts ?? Infinity, rulesRuns: [], pending: [], told: [], ...(known !== undefined ? { step: known } : {}) });
     }
+  }
+
+  /** The phases' own steps as learned so far, to be kept. */
+  steps(): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const { name, step } of this.#phases.values()) {
+      if (step !== undefined) {
+        out[name] = Math.round(step * 10) / 10;
+      }
+    }
+    return out;
   }
 
   reading(at: number, watts: number): void {

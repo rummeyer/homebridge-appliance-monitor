@@ -99,6 +99,8 @@ interface Appliance {
   accept: Set<number> | 'all';
   /** Phases by difference that send messages, told by sums beside the rules: see sums.ts. */
   sums?: HindsightSums;
+  /** The sums' steps as last kept in the store. */
+  keptSteps?: Record<string, number>;
 }
 
 /**
@@ -762,7 +764,7 @@ export class ApplianceMonitorPlatform implements DynamicPlatformPlugin {
       accept: device.deviceId || device.endpoint !== undefined ? new Set<number>() : 'all' as const,
       timed: {},
       idleSince: record.idleSince,
-      sums: this.#bySums(device),
+      sums: this.#bySums(device, record.sumsSteps),
     };
     this.#appliances.set(device.name, appliance);
     this.#tellRunning(Date.now());
@@ -1102,10 +1104,10 @@ export class ApplianceMonitorPlatform implements DynamicPlatformPlugin {
   }
 
   /** The sums beside the rules, for the phases by difference that send messages: see sums.ts. */
-  #bySums(device: DeviceConfig): HindsightSums | undefined {
+  #bySums(device: DeviceConfig, steps?: Record<string, number>): HindsightSums | undefined {
     const phases = (device.phases ?? []).filter(({ name, byDifference }) => byDifference &&
       (device.messages ?? []).some((message) => message.phase === name.trim()));
-    return phases.length > 0 ? new HindsightSums(phases) : undefined;
+    return phases.length > 0 ? new HindsightSums(phases, steps) : undefined;
   }
 
   /**
@@ -1118,7 +1120,14 @@ export class ApplianceMonitorPlatform implements DynamicPlatformPlugin {
     if (!sums) {
       return;
     }
-    for (const event of sums.due(now)) {
+    const events = sums.due(now);
+    // The steps learned, kept for a restart: only when one changed.
+    const steps = sums.steps();
+    if (JSON.stringify(steps) !== JSON.stringify(appliance.keptSteps ?? {})) {
+      appliance.keptSteps = steps;
+      this.#store?.update(device.name, { sumsSteps: steps });
+    }
+    for (const event of events) {
       this.#logBySums(device, event);
       const name = event.phase.trim();
       const moments: ('start' | 'end')[] = event.kind === 'start' ? ['start'] : event.missed ? ['start', 'end'] : ['end'];

@@ -40,6 +40,8 @@ export interface DeviceRecord {
   idleSince?: number;
   /** Finished cycles and ended phases, counted. See counts.ts. */
   counts?: Record<string, Counted>;
+  /** The phases' own steps the sums learned, by phase, so that a restart does not lose them. See sums.ts. */
+  sumsSteps?: Record<string, number>;
 }
 
 /**

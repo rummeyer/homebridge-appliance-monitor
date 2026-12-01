@@ -13,6 +13,18 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
   shot by its draw; set it once by a stopwatch (2 s on the machine here: a shot
   of 20 s showed 22). Plug delay for a plug reporting every second: 1 s.
 
+### Fixed
+
+- **By sums after a restart:** the step a phase adds — the pump's 54 W — is kept
+  over a restart of Homebridge, with the device's other learning. Learned anew
+  from a reading on the way up, it came out at 17 W, and a coffee drawn beside
+  the heater was seen only as the heater went off: the shot timer started 15 s
+  late at 18, ran on to 31 and went back to 26 (1.12.2026).
+- **By sums, the start:** a run with the phase on top of something else begins
+  at a reading of the phase alone just before it — the pump a second on its own
+  before the heater came on beside it — not at the first level with both: the
+  shot timer no longer starts a few seconds short.
+
 ## [1.25.0] — 2026-11-27
 
 ### Added
