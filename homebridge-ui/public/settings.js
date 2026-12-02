@@ -619,7 +619,12 @@
                   idleOnField.querySelector('.om-set-help').textContent = idleOnHelp(device);
                   changed();
                 }),
-              'For an appliance that keeps warm.'))),
+              'For an appliance that keeps warm.'),
+            // How long that phase must last to start the count: a coffee drawn, not a rinse.
+            phaseNames(device).length > 0 && field('… if it lasted (s)', number(device.idleFromSeconds, 'any', (value) => {
+              setOrDrop(device, 'idleFromSeconds', numberOrUndefined(value));
+              changed();
+            }, 1), 'Shorter: no new count.'))),
 
         // Polling asks a Matter plug; over MQTT the plug sends by itself.
         el('details', { class: 'om-set-more om-set-section', open: (!viaMqtt && device.pollSeconds) || hasThresholds(device) },

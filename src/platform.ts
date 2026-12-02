@@ -14,6 +14,7 @@ import {
   usableDashboardPort,
   usableMqtt,
   TIMED_SENSORS,
+  usableIdleFromSeconds,
   usableIdleOnFrom,
   usableMessages,
   usableMinutes,
@@ -296,11 +297,12 @@ export class ApplianceMonitorPlatform implements DynamicPlatformPlugin {
         const { minutes: overtimeMinutes, problem: overtimeProblem } = usableMinutes(named, 'overtime');
         const { minutes: idleMinutes, problem: idleOnProblem } = usableMinutes(named, 'idleOn');
         const { from: idleFrom, problem: fromProblem } = usableIdleOnFrom(named, phases);
+        const { seconds: idleFromSeconds, problem: fromSecondsProblem } = usableIdleFromSeconds(named);
         const { messages, problems: messageProblems } = usableMessages(named, phases, mqttOn);
-        for (const problem of [overtimeProblem, idleOnProblem, fromProblem, ...messageProblems].filter(Boolean)) {
+        for (const problem of [overtimeProblem, idleOnProblem, fromProblem, fromSecondsProblem, ...messageProblems].filter(Boolean)) {
           this.log.warn(problem!);
         }
-        valid.push({ ...named, phases, pollSeconds, overtimeMinutes, idleMinutes, idleFrom, messages });
+        valid.push({ ...named, phases, pollSeconds, overtimeMinutes, idleMinutes, idleFrom, idleFromSeconds: idleFrom === undefined ? undefined : idleFromSeconds, messages });
       }
     }
     for (const name of duplicateNames(valid)) {
@@ -1030,8 +1032,9 @@ export class ApplianceMonitorPlatform implements DynamicPlatformPlugin {
 
   /** Another phase than the one Idle counts from is on: it is in use, whatever ran before. */
   #idleHeld(appliance: Appliance): boolean {
-    const { idleFrom } = appliance.device;
-    return appliance.phases.some((tracker) => tracker.active && tracker.name.trim() !== idleFrom);
+    const { idleFrom, idleFromSeconds } = appliance.device;
+    // With idleFromSeconds, that phase holds the count too: it runs, it is in use.
+    return appliance.phases.some((tracker) => tracker.active && (idleFromSeconds !== undefined || tracker.name.trim() !== idleFrom));
   }
 
   #setIdleSince(appliance: Appliance, since: number | undefined): void {
@@ -1065,7 +1068,18 @@ export class ApplianceMonitorPlatform implements DynamicPlatformPlugin {
     const { device } = appliance;
     // Idle counting from this phase: from when it ends, not while it lasts.
     if (device.idleMinutes !== undefined && device.idleFrom !== undefined && !appliance.relayOff) {
-      if (device.idleFrom === tracker.name.trim()) {
+      if (device.idleFrom === tracker.name.trim() && device.idleFromSeconds !== undefined) {
+        // Only a long enough run starts the count; a short one goes on from its end, as any phase.
+        // While it runs, the count is held, not cleared: a rinse after a coffee leaves it going.
+        const lasted = (change.until ?? change.at) - (change.from ?? change.since ?? change.at);
+        if (!change.active || change.short) {
+          if (lasted >= device.idleFromSeconds * 1000) {
+            this.#setIdleSince(appliance, change.at);
+          } else if (appliance.idleSince !== undefined) {
+            this.#setIdleSince(appliance, Math.max(appliance.idleSince, change.at));
+          }
+        }
+      } else if (device.idleFrom === tracker.name.trim()) {
         this.#setIdleSince(appliance, change.active && !change.short ? undefined : change.at);
       } else if (appliance.idleSince !== undefined && (!change.active || change.short)) {
         // Another phase over: the count starts again from its end.

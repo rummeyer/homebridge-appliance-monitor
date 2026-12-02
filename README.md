@@ -506,6 +506,12 @@ tell, to hang automations on:
   pumps for a moment as it is switched on is not switched off while it
   heats up.
 
+  With **… if it lasted** (`idleFromSeconds`), only a run of that phase
+  at least this long starts the count: 15 s for the pump, say — a coffee
+  drawn takes about 20 s, a rinse 7–13 s, the pump at switch-on a few.
+  Then neither a rinse nor switching on starts it, only a real coffee; a
+  rinse after a coffee leaves the count going, from the rinse's end.
+
   Turn on the notifications of either in the Home app.
 
   Either can also **switch the appliance off**, by a Home app automation
@@ -963,6 +969,7 @@ config it writes looks like this:
 | `devices[].overtimeMinutes` | none | An Overtime occupancy sensor, on once the appliance has been running this many minutes in one go. See [In the Home app](#in-the-home-app). |
 | `devices[].idleMinutes` | none | An Idle occupancy sensor, on once the appliance has not run for this many minutes, whatever it draws; off when it runs again or the plug's relay is switched off. See [In the Home app](#in-the-home-app). |
 | `devices[].idleFrom` | none | A phase's name: Idle counts from the end of the last time that phase ran instead, held while another phase is on and counted again from its end. For an appliance that keeps itself warm. |
+| `devices[].idleFromSeconds` | any | With `idleFrom`: only a run of that phase at least this many seconds long starts the count — a coffee, not a rinse. A shorter one does not; a count going already goes on from its end. |
 | `devices[].thresholds.runWatts` | learned | Running above this, in W. |
 | `devices[].thresholds.startSeconds` | `60` | Seconds above the running level, added up, before it counts as running. |
 | `devices[].thresholds.finishSeconds` | learned | Seconds of quiet before it counts as finished. |

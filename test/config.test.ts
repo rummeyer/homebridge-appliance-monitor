@@ -10,6 +10,7 @@ import {
   parsePairingCode,
   usablePhases,
   usablePollSeconds,
+  usableIdleFromSeconds,
   usableIdleOnFrom,
   usableMinutes,
   pairedWithProblem,
@@ -337,4 +338,14 @@ test('parts come right after what they are part of, by name, and deeper', () => 
     withParts(devices).map(({ device, depth }) => `${depth} ${device.name}`),
     ['0 Room', '1 Strip', '2 lamp 2', '2 Lamp 10', '0 Washer', '0 Lost'],
   );
+});
+
+test('Idle only after the phase lasted: a number above 0, else any length', () => {
+  assert.deepEqual(usableIdleFromSeconds({ name: 'Coffee', idleFromSeconds: 15 }), { seconds: 15 });
+  assert.deepEqual(usableIdleFromSeconds({ name: 'Coffee' }), { seconds: undefined });
+  for (const wrong of [0, -3, 'x']) {
+    const { seconds, problem } = usableIdleFromSeconds({ name: 'Coffee', idleFromSeconds: wrong as number });
+    assert.equal(seconds, undefined);
+    assert.match(problem!, /idleFromSeconds/);
+  }
 });

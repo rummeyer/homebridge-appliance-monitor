@@ -96,6 +96,13 @@ export interface DeviceConfig {
    */
   idleFrom?: string;
   /**
+   * With idleFrom: Idle starts counting only after that phase lasted at least this many
+   * seconds — a coffee drawn, not a rinse or the pump at switch-on (2.12.2026: 6 s at
+   * switch-on, rinses 7–13 s, a shot about 20 s). Shorter, it does not start the count; one
+   * already counting goes on from its end, as after any other phase.
+   */
+  idleFromSeconds?: number;
+  /**
    * MQTT messages sent when one of its phases starts or ends, to any topic:
    * a command to a display, say. Needs MQTT switched on.
    */
@@ -468,6 +475,19 @@ export function usableIdleOnFrom(device: DeviceConfig, phases: PhaseConfig[]): {
     return { from: undefined, problem: `"${name}" has an idleFrom that is none of its phases; Idle counts from when it stops running` };
   }
   return { from };
+}
+
+/** The least length of the idleFrom phase that starts Idle counting, if set and usable. */
+export function usableIdleFromSeconds(device: DeviceConfig): { seconds: number | undefined; problem?: string } {
+  const { name, idleFromSeconds } = device;
+  if (idleFromSeconds === undefined || idleFromSeconds === null || (idleFromSeconds as unknown) === '') {
+    return { seconds: undefined };
+  }
+  const seconds = Number(idleFromSeconds);
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return { seconds: undefined, problem: `"${name}" has an idleFromSeconds that is not a number above 0; any length counts` };
+  }
+  return { seconds };
 }
 
 export interface PhaseMessage {

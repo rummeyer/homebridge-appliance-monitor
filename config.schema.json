@@ -190,6 +190,13 @@
               "placeholder": "not running",
               "description": "Count Idle from the end of this phase instead, held while another phase is on and counted again from its end. Empty: from when it stops running."
             },
+            "idleFromSeconds": {
+              "title": "Idle only after the phase lasted (seconds)",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "placeholder": "any",
+              "description": "With a phase above: only a run of it this long starts Idle counting — a coffee drawn, not a rinse. A shorter one does not; one counting already goes on from its end. Empty: any length."
+            },
             "messages": {
               "title": "MQTT messages",
               "type": "array",

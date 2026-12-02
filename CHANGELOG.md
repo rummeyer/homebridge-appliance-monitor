@@ -6,6 +6,15 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Idle only after a long enough run** (`idleFromSeconds`, *… if it
+  lasted* in the settings): with *Idle counted from*, only a run of that
+  phase at least this long starts the count — a coffee drawn, not a rinse or
+  the pump at switch-on. A coffee machine switched off by Idle 5 minutes after
+  it heated up, the pump having run 6 s at switch-on (2.12.2026): from the pump
+  runs recorded, rinses and switch-on take up to 14 s, coffees from 16 s.
+
 ## [1.26.0] — 2026-12-01
 
 ### Added
