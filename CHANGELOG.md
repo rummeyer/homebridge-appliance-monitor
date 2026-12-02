@@ -6,6 +6,8 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.27.0] â 2026-12-02
+
 ### Added
 
 - **Idle only after a long enough run** (`idleFromSeconds`, *… if it
