@@ -22,6 +22,11 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
   sending only now and then was quiet for 7 and 5 minutes as the machine heated
   up, and HEATING ended at 35 °C (2.12.2026). As the plug's LED ring has it.
 
+### Changed
+
+- `heating-led.js`: heated from 37.8 °C, not 38 °C — as ShotTimer's
+  *Preheated from* and a HomeKit automation have it.
+
 ## [1.26.0] — 2026-12-01
 
 ### Added

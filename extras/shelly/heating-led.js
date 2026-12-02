@@ -14,7 +14,7 @@
 let APPLIANCE = "appliance-monitor/Kaffeemaschine";
 let HEATING_PHASE = "Aufheizen";
 let TEMPERATURE = "deconz/Kaffeemaschine/temperature"; // "" for none
-let PREHEATED = 38;
+let PREHEATED = 37.8; // as the ShotTimer's Preheated from and a HomeKit automation have it
 let QUIET_S = 15 * 60;
 let NO_HEATING_S = 6 * 60;
 let RED = [100, 0, 0];
