@@ -1,7 +1,7 @@
 # @name ShotTimer
 # @desc Coffee machine from Appliance Monitor: heating up, running time, time until it switches off, and a shot timer
 # @author Oliver Rummeyer
-# @version 5.24
+# @version 5.25
 # @config base text "Appliance topic" default="appliance-monitor/Kaffeemaschine"
 # @config shot text "Shot topic" default="shot-timer"
 # @config pump text "Pump phase" default="Pumpe"
@@ -185,8 +185,7 @@ return true
 end
 var on = self.since_s > 0 ? self.since_s : self.temp0_s
 var last = self.temp_s > on ? self.temp_s : on
-var rising = !self.warm && self.temp0 != nil && self.temp - self.temp0 >= 1
-return epoch_ms() / 1000 - last < (rising ? 180 : 900)
+return epoch_ms() / 1000 - last < 900
 end
 def heated()
 if self.warm

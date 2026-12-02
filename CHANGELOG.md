@@ -15,6 +15,13 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
   it heated up, the pump having run 6 s at switch-on (2.12.2026): from the pump
   runs recorded, rinses and switch-on take up to 14 s, coffees from 16 s.
 
+### Fixed
+
+- ShotTimer 5.25: the thermometer goes first, and counts as failed only after
+  15 minutes without a reading, heating up too — not after three. A sensor
+  sending only now and then was quiet for 7 and 5 minutes as the machine heated
+  up, and HEATING ended at 35 °C (2.12.2026). As the plug's LED ring has it.
+
 ## [1.26.0] — 2026-12-01
 
 ### Added

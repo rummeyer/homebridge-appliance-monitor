@@ -1,7 +1,7 @@
 # @name    ShotTimer
 # @desc    Coffee machine from Appliance Monitor: heating up, running time, time until it switches off, and a shot timer
 # @author  Oliver Rummeyer
-# @version 5.24
+# @version 5.25
 # Source and setup: https://github.com/rummeyer/homebridge-appliance-monitor/tree/main/extras/awtrix-ng
 # @config  base   text   "Appliance topic"  default="appliance-monitor/Kaffeemaschine" help="Appliance Monitor's topic prefix and the machine's name"
 # @config  shot   text   "Shot topic"       default="shot-timer" help="Where the shot's start and end messages come; empty: the pump phase starts and ends it"
@@ -209,12 +209,12 @@ class ShotTimer
   end
 
   # The thermometer tells: it has read something, and while on, something new within fifteen
-  # minutes. One that has gone quiet — a Zigbee sensor fallen off its network, at switching on
-  # or halfway up — would hold it at HEATING for good; then it is as without one. A sensor that
-  # only sends a change can say nothing for several minutes while a warm group starts to rise.
-  # Once it has risen a degree, heating up, it tells every half a minute or so: three minutes
-  # quiet then is one fallen off (18.11.2026: nothing from 36.8 °C for a quarter of an hour, the
-  # bar at its last tick all the while).
+  # minutes. It goes first; the heating phase is only for when it has failed. One that has gone
+  # quiet — a Zigbee sensor fallen off its network — would hold it at HEATING for good; then it
+  # is as without one. Quiet for minutes is not failed, rising or not: a sensor that sends only
+  # now and then said nothing for 7 and 5 minutes heating up from 28 °C, and three minutes
+  # quiet, taken for failed, ended HEATING at 35 °C (2.12.2026). Fifteen minutes, as the plug's
+  # LED ring has it (18.11.2026: nothing from 36.8 °C for a quarter of an hour).
   def thermo()
     if self.temp == nil
       return false
@@ -224,8 +224,7 @@ class ShotTimer
     end
     var on = self.since_s > 0 ? self.since_s : self.temp0_s
     var last = self.temp_s > on ? self.temp_s : on
-    var rising = !self.warm && self.temp0 != nil && self.temp - self.temp0 >= 1
-    return epoch_ms() / 1000 - last < (rising ? 180 : 900)
+    return epoch_ms() / 1000 - last < 900
   end
 
   # Preheated: warm enough where there is a thermometer, and still when a reading dips below.
