@@ -6,6 +6,16 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.27.1] – 2026-12-09
+
+### Fixed
+
+- **A rinse and a coffee drawn while the milk froths** were one run of the
+  pump until the machine was switched off: the shot timer at 117 s
+  (9.12.2026). The pump stopping as the heater came on over the milk, at what
+  heater and milk had drawn before, now ends the rinse; and a coffee whose
+  pump ran on in the heater's burst ends as the burst falls, not as it began.
+
 ## [1.27.0] â 2026-12-02
 
 ### Added
