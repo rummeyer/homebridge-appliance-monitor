@@ -731,6 +731,30 @@ test('by difference: the pump alone a moment, then the heater on beside it, a ba
   );
 });
 
+test('by difference: a rinse and a coffee beside the milk, the heater on over both, are two draws', () => {
+  // As the plug read it on 9.12.2026 from 11:11:50: the milk at 495 W, the heater on over it
+  // (1715 W), the pump started beside both, running on beside the milk once the heater went
+  // off, and stopping as the heater came on again: a rinse of 7 s. Then the milk alone, the
+  // coffee beside it, the heater on over both (1757 W, the pump's 42 W above the heater and
+  // the milk) and off as the pump stopped. The rules had the pump run on until the machine was
+  // switched off: the shot timer at 117 s.
+  const readings: [number, number][] = [
+    [0, 8.5], [1, 8.3], [2, 24.9], [3, 403.2], [4, 483.8], [5, 494.8], [6, 494.5], [7, 494.8], [9, 494.7],
+    [10, 494.4], [11, 494.3], [12, 494.4], [13, 494.2], [14, 1011.7], [15, 1699.6], [16, 1715.3], [17, 1716.2],
+    [18, 1760.3], [19, 1764], [20, 564.6], [21, 555.7], [22, 550], [23, 549.4], [24, 549.8], [25, 737], [26, 1721.5],
+    [27, 1712.2], [28, 1713.8], [29, 1712.9], [30, 1711.9], [31, 1710.2], [32, 1710], [33, 1710.3], [34, 1709.8],
+    [35, 1503.6], [36, 539.6], [37, 496.1], [38, 495.9], [39, 496.1], [40, 496], [42, 496.3], [43, 496.2], [44, 523],
+    [45, 550.4], [46, 550.6], [47, 550.8], [48, 1750.3], [49, 1758.9], [50, 1765.4], [51, 1763.3], [52, 1758.8],
+    [53, 1756.9], [54, 1756.4], [55, 1755.8], [56, 1756.2], [58, 1756.6], [59, 1756.9], [60, 1757.8], [61, 1756.8],
+    [62, 574.3], [63, 534.5], [64, 501.2], [65, 501.1], [66, 501], [67, 500.6], [68, 500.4], [69, 501], [70, 615.8],
+    [71, 1657], [72, 1714.4], [73, 1713.9], [74, 1713.7], [76, 1714.2], [77, 1712.4], [78, 1712], [79, 862],
+    [80, 505.2], [81, 502.2], [83, 502.3], [84, 502.6], [85, 502.8]
+  ];
+  assert.deepEqual(draws(coffeePhases.pumpe, readings).map(({ from, until }) => ({ from, until })),
+    [{ from: 18, until: 25 }, { from: 44, until: 62 }], 'a rinse of 7 s, then a coffee of 18 s');
+  assert.deepEqual(draws(coffeePhases.bezug, readings).map(({ from, until }) => ({ from, until })), [{ from: 44, until: 62 }], 'a coffee');
+});
+
 test('by difference: a step down by the band\'s size eight minutes into heating up is not a pump seen only as it stopped', () => {
   // As the plug read it on 31.10.2026 from 08:27: switched on into heating
   // at 1267 W, slowly down to 1250, then 39 W gone (1211 W) and off.

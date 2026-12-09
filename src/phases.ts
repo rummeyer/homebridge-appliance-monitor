@@ -468,10 +468,11 @@ export class PhaseTracker {
       // held alone before the pump started beside it (14.11.2026: a rinse
       // of about 7 s beside the milk, the heater on over it stopping, taken
       // for a coffee of 16 s until the heater went off).
-      this.#stoppedAt(left.from ?? movedAt);
+      this.#stoppedAt(this.#pumpInBurst(left.watts, at) ? movedAt : left.from ?? movedAt);
       return;
     }
-    if (pumping && this.#belowSince === undefined && step >= maxWatts && this.#stoppedAsBurst(watts, at)) {
+    if (pumping && this.#belowSince === undefined && step >= maxWatts &&
+      (this.#stoppedAsBurst(watts, at) || (this.#beneath !== undefined && Math.abs(watts - this.#beneath) < minWatts / 2))) {
       // Up into a burst at what it drew beside what the pump started beside, no pump in it:
       // the pump stopped as the burst began (17.11.2026: 4 s beside the milk, the heater on
       // over it stopping, then the coffee of 22 s after it — taken for a shot of 35 s).
@@ -555,6 +556,20 @@ export class PhaseTracker {
     const near = this.#phase.minWatts / 2;
     return this.#bursts.some((burst) => at - burst.at <= ALONE_MS &&
       Math.abs(burst.from - beneath) < near && Math.abs(burst.watts - watts) < near);
+  }
+
+  /**
+   * A burst a band's size above one seen with nothing counting, risen from what the pump was
+   * seen starting beside: the pump ran on in it, and stopped as it fell (9.12.2026: a coffee of
+   * 19 s beside the milk, the heater on over it, taken for 4 s).
+   */
+  #pumpInBurst(watts: number, at: number): boolean {
+    const beneath = this.#beneath;
+    const { minWatts } = this.#phase;
+    const maxWatts = this.#phase.maxWatts ?? Infinity;
+    return beneath !== undefined && this.#bursts.some((burst) => at - burst.at <= ALONE_MS &&
+      Math.abs(burst.from - beneath) < minWatts / 2 &&
+      watts - burst.watts >= minWatts * STOPPED_BENEATH_SHARE && watts - burst.watts < maxWatts);
   }
 
   /** A level settled at above the band, nothing counting there, not even the pump starting beside it: see QUIET_LEVELS. */
