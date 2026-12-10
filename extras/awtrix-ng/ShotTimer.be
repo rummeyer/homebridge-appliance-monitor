@@ -1,7 +1,7 @@
 # @name    ShotTimer
 # @desc    Coffee machine from Appliance Monitor: heating up, running time, time until it switches off, and a shot timer
 # @author  Oliver Rummeyer
-# @version 5.25
+# @version 5.26
 # Source and setup: https://github.com/rummeyer/homebridge-appliance-monitor/tree/main/extras/awtrix-ng
 # @config  base   text   "Appliance topic"  default="appliance-monitor/Kaffeemaschine" help="Appliance Monitor's topic prefix and the machine's name"
 # @config  shot   text   "Shot topic"       default="shot-timer" help="Where the shot's start and end messages come; empty: the pump phase starts and ends it"
@@ -62,6 +62,7 @@ class ShotTimer
   var heating      # the heating phase is on
   var idle_at, over_at   # Unix seconds Idle / Overtime turn on, 0 for none
   var idle_len     # how long Idle counts, in whole minutes' seconds, from the last idle at; 0 if not known
+  var over_len     # how long Overtime counts from switching on, in whole minutes' seconds, as seen last; nil if not
   var built        # the second the lines were built for
   var shown        # the shot's seconds the lines were built for
   var line1, line2 # lists of [text, colour], or nil; line 2 empty for the bar
@@ -155,6 +156,7 @@ class ShotTimer
     self.heating = false
     self.idle_at = 0
     self.idle_len = 0
+    self.over_len = store.get("overlen")
     self.over_at = 0
     self.built = -1
     self.shown = -1
@@ -359,6 +361,17 @@ class ShotTimer
       end
     elif t == self.over_topic
       self.over_at = num(p, 0)
+      # Overtime counts once the plugin sees it running, which a warm machine takes minutes to
+      # (10.12.2026: switched on at 9:05:15, running at 9:07:51, counted from 9:05:21). How long it
+      # counts from switching on, kept for the next time: shown from then, not minutes later.
+      var unix = epoch_ms() / 1000
+      if self.plug_on && self.since_s > 0 && self.over_at > self.since_s && unix - self.since_s < 900
+        var len = (self.over_at - self.since_s + 30) / 60 * 60
+        if len != self.over_len
+          self.over_len = len
+          store.set("overlen", len)
+        end
+      end
     end
     self.built = -1
   end
@@ -756,12 +769,14 @@ class ShotTimer
         if at == nil
           at = 0
         end
-        # How far by the time too, where that is further: a heat exchanger's group hardly rises at
-        # first, and the temperature alone stands still for minutes (11.11.2026: 2 % after 6 min of
-        # Cold preheat's 30). Past the countdown 99 %, not back to the temperature's.
+        # How far by the countdown where there is one, as the clock beside it says: a heat
+        # exchanger's group hardly rises at first, and the temperature alone stands still for
+        # minutes (11.11.2026: 2 % after 6 min of Cold preheat's 30); nearing the end it rises
+        # slower and slower, the bar far ahead of the clock by the temperature (10.12.2026).
+        # Past the countdown 99 %.
         if self.since_s > 0 && at > self.since_s
           var by_time = unix >= at ? 99 : (unix - self.since_s) * 100 / (at - self.since_s)
-          pct = by_time > pct ? (by_time > 99 ? 99 : by_time) : pct
+          pct = by_time > 99 ? 99 : (by_time < 0 ? 0 : by_time)
         end
         # Every three seconds the next of: how far, how long until heated while there is some
         # left, and when it is switched off once a coffee or a rinse has started Idle's count.
@@ -821,8 +836,13 @@ class ShotTimer
       # standing still, not Overtime's an hour away.
       off = unix + self.idle_len
     end
-    if self.over_at > self.since_s && (off == 0 || self.over_at < off)
-      off = self.over_at
+    var over = self.over_at
+    # Not counting yet, the plug just switched on: as the last time, until the plugin says.
+    if over <= self.since_s && self.plug_on && self.since_s > 0 && self.over_len != nil
+      over = self.since_s + self.over_len
+    end
+    if over > self.since_s && (off == 0 || over < off)
+      off = over
     end
     var left = off - unix
     if off == 0

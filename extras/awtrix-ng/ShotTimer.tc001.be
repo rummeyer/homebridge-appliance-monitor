@@ -1,7 +1,7 @@
 # @name ShotTimer
 # @desc Coffee machine from Appliance Monitor: heating up, running time, time until it switches off, and a shot timer
 # @author Oliver Rummeyer
-# @version 5.25
+# @version 5.26
 # @config base text "Appliance topic" default="appliance-monitor/Kaffeemaschine"
 # @config shot text "Shot topic" default="shot-timer"
 # @config pump text "Pump phase" default="Pumpe"
@@ -60,6 +60,7 @@ var since_ms
 var heating
 var idle_at, over_at
 var idle_len
+var over_len
 var built
 var shown
 var line1, line2
@@ -132,6 +133,7 @@ self.since_ms = 0
 self.heating = false
 self.idle_at = 0
 self.idle_len = 0
+self.over_len = store.get("overlen")
 self.over_at = 0
 self.built = -1
 self.shown = -1
@@ -284,6 +286,14 @@ self.idle_len = left
 end
 elif t == self.over_topic
 self.over_at = num(p, 0)
+var unix = epoch_ms() / 1000
+if self.plug_on && self.since_s > 0 && self.over_at > self.since_s && unix - self.since_s < 900
+var len = (self.over_at - self.since_s + 30) / 60 * 60
+if len != self.over_len
+self.over_len = len
+store.set("overlen", len)
+end
+end
 end
 self.built = -1
 end
@@ -576,7 +586,7 @@ at = 0
 end
 if self.since_s > 0 && at > self.since_s
 var by_time = unix >= at ? 99 : (unix - self.since_s) * 100 / (at - self.since_s)
-pct = by_time > pct ? (by_time > 99 ? 99 : by_time) : pct
+pct = by_time > 99 ? 99 : (by_time < 0 ? 0 : by_time)
 end
 var views = [nil]
 if at > unix
@@ -621,8 +631,12 @@ off = self.idle_at
 elif self.idle_at == 0 && self.idle_len > 0
 off = unix + self.idle_len
 end
-if self.over_at > self.since_s && (off == 0 || self.over_at < off)
-off = self.over_at
+var over = self.over_at
+if over <= self.since_s && self.plug_on && self.since_s > 0 && self.over_len != nil
+over = self.since_s + self.over_len
+end
+if over > self.since_s && (off == 0 || over < off)
+off = over
 end
 var left = off - unix
 if off == 0

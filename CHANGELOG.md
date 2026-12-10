@@ -6,6 +6,16 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **ShotTimer 5.26: the OFF countdown** came minutes after switching on a warm
+  machine, as Overtime counts only once the plugin sees it running. It now
+  shows from switching on, as long as Overtime counted the last time, until
+  the plugin's own time comes.
+- **ShotTimer 5.26: the heating bar** ran ahead of the countdown beside it,
+  by the temperature, which rises slower and slower near the end. With a
+  countdown, the bar now goes by it.
+
 ## [1.27.1] – 2026-12-09
 
 ### Fixed
