@@ -6,6 +6,10 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `heating-led.js`: heated from 47.5 °C, not 37.8 °C.
+
 ## [1.27.2] – 2026-12-21
 
 ### Fixed
