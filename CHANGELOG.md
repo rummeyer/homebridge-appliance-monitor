@@ -8,7 +8,7 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- `heating-led.js`: heated from 47.5 °C, not 37.8 °C.
+- `heating-led.js`: heated from 42.8 °C, not 37.8 °C.
 
 ## [1.27.2] – 2026-12-21
 
