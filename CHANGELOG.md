@@ -9,6 +9,9 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - `heating-led.js`: heated from 44.8 °C, not 37.8 °C.
+- `heating-led.js`: green only while the thermometer is at that temperature,
+  red while it is not or says nothing. It no longer falls back to the heating
+  phase, and no longer stays green once it was.
 
 ## [1.27.2] – 2026-12-21
 
