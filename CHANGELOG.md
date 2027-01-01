@@ -6,6 +6,8 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.28.0] – 2027-01-01
+
 ### Added
 
 - Running can be shown as a **faucet** (`runningAs: "faucet"`), on while the
