@@ -77,13 +77,16 @@ export class ApplianceAccessory {
     accessory.getService(Service.AccessoryInformation)?.updateCharacteristic(api.hap.Characteristic.Name, accessoryName(device));
 
     // Running as a switch, as an occupancy sensor — a desk is taken or
-    // free — or as an outlet, for its icon. Whichever it is not is removed,
-    // so changing it replaces it.
+    // free — or as an outlet or a faucet, for its icon. Whichever it is not
+    // is removed, so changing it replaces it.
     const as = RUNNING_AS.includes(device.runningAs!) ? device.runningAs! : 'switch';
     const kinds: [RunningAs, WithUUID<typeof Service>, string][] = [
       ['switch', Service.Switch, `${device.name} Running`],
       ['occupancy', Service.OccupancySensor, `${device.name} Occupancy`],
       ['outlet', Service.Outlet, `${device.name} Running`],
+      // A valve of the faucet type: HomeKit's Faucet service is only the
+      // frame around several valves.
+      ['faucet', Service.Valve, `${device.name} Running`],
     ];
     for (const [kind, type, name] of kinds) {
       const service = this.#service(type, 'running', showsRunning(device) && as === kind, name);
@@ -203,6 +206,10 @@ export class ApplianceAccessory {
         Characteristic.OccupancyDetected,
         on ? Characteristic.OccupancyDetected.OCCUPANCY_DETECTED : Characteristic.OccupancyDetected.OCCUPANCY_NOT_DETECTED,
       );
+    } else if (service?.UUID === Service.Valve.UUID) {
+      // Open, and water flowing, exactly while it runs.
+      service.updateCharacteristic(Characteristic.Active, on ? 1 : 0);
+      service.updateCharacteristic(Characteristic.InUse, on ? 1 : 0);
     } else {
       service?.updateCharacteristic(Characteristic.On, on);
       if (service?.UUID === Service.Outlet.UUID) {
@@ -239,14 +246,17 @@ export class ApplianceAccessory {
       service.setCharacteristic(Characteristic.ConfiguredName, name);
       service.setCharacteristic(Characteristic.Name, name);
     }
-    if (type.UUID !== Service.Switch.UUID && type.UUID !== Service.Outlet.UUID) {
+    if (type.UUID === Service.OccupancySensor.UUID) {
       return service;
     }
+    const valve = type.UUID === Service.Valve.UUID;
+    if (valve) {
+      service.updateCharacteristic(Characteristic.ValveType, Characteristic.ValveType.WATER_FAUCET);
+    }
     // Restored services come back without handlers, so this is set every time.
-    service.getCharacteristic(Characteristic.On).onSet((value: CharacteristicValue) => {
-      const truth = this.#truth.get(subtype) ?? false;
-      if (value !== truth) {
-        setTimeout(() => service.updateCharacteristic(Characteristic.On, this.#truth.get(subtype) ?? false), PUT_BACK_MS);
+    service.getCharacteristic(valve ? Characteristic.Active : Characteristic.On).onSet((value: CharacteristicValue) => {
+      if (Boolean(value) !== (this.#truth.get(subtype) ?? false)) {
+        setTimeout(() => this.#show(subtype, this.#truth.get(subtype) ?? false), PUT_BACK_MS);
       }
     });
     return service;

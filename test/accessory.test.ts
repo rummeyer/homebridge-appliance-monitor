@@ -234,6 +234,40 @@ test('Running can be an outlet, on and in use while it runs, put back when tappe
   assert.ok(accessory.getServiceById(Service.OccupancySensor, 'running'));
 });
 
+test('Running can be a faucet, open and in use while it runs, put back when tapped', async () => {
+  const accessory = platformAccessory();
+  const washer: DeviceConfig = { name: 'Washer', runningAs: 'faucet' };
+  new ApplianceAccessory(api, accessory, { name: 'Washer' }, 'idle');
+  const handle = new ApplianceAccessory(api, accessory, washer, 'running');
+  assert.equal(switchOf(accessory, 'running'), undefined, 'the switch is gone');
+  const valve = accessory.getServiceById(Service.Valve, 'running')!;
+  const value = (characteristic: typeof Characteristic.Active | typeof Characteristic.InUse | typeof Characteristic.ValveType) =>
+    valve.getCharacteristic(characteristic).value;
+  assert.equal(valve.getCharacteristic(Characteristic.ConfiguredName).value, 'Washer Running');
+  assert.equal(valve.isPrimaryService, true);
+  assert.equal(value(Characteristic.ValveType), Characteristic.ValveType.WATER_FAUCET);
+  assert.equal(value(Characteristic.Active), 1);
+  assert.equal(value(Characteristic.InUse), 1);
+
+  await valve.getCharacteristic(Characteristic.Active).handleSetRequest(0);
+  await wait(500);
+  assert.equal(value(Characteristic.Active), 1, 'still running, so open again');
+
+  handle.update('idle');
+  assert.equal(value(Characteristic.Active), 0);
+  assert.equal(value(Characteristic.InUse), 0);
+
+  await valve.getCharacteristic(Characteristic.Active).handleSetRequest(1);
+  await wait(500);
+  assert.equal(value(Characteristic.Active), 0, 'not running, so closed again');
+
+  new ApplianceAccessory(api, accessory, washer, 'idle');
+  assert.equal(accessory.getServiceById(Service.Valve, 'running'), valve, 'kept on a restored accessory');
+  new ApplianceAccessory(api, accessory, { name: 'Washer' }, 'idle');
+  assert.equal(accessory.getServiceById(Service.Valve, 'running'), undefined, 'replaced');
+  assert.ok(switchOf(accessory, 'running'));
+});
+
 test('a phase switch still called by its former default name is shortened; one renamed is left alone', () => {
   const accessory = platformAccessory();
   const device: DeviceConfig = { name: 'Coffee', phases: [{ name: 'Bezug', minWatts: 30 }, { name: 'Spülen', minWatts: 30 }] };

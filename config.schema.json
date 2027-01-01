@@ -166,9 +166,10 @@
               "oneOf": [
                 { "title": "Switch", "enum": ["switch"] },
                 { "title": "Occupancy sensor", "enum": ["occupancy"] },
-                { "title": "Outlet", "enum": ["outlet"] }
+                { "title": "Outlet", "enum": ["outlet"] },
+                { "title": "Faucet", "enum": ["faucet"] }
               ],
-              "description": "An occupancy sensor reads better for a desk: taken while it draws power, free when not. An outlet only looks like one: tapping it switches nothing. Changing it replaces it in HomeKit, with any automation on it."
+              "description": "An occupancy sensor reads better for a desk: taken while it draws power, free when not. An outlet or a faucet only looks like one: tapping it switches nothing. Changing it replaces it in HomeKit, with any automation on it."
             },
             "overtimeMinutes": {
               "title": "Overtime after (minutes)",

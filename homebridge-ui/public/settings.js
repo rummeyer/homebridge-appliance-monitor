@@ -593,11 +593,11 @@
           el('h6', {}, 'In HomeKit'),
           el('div', { class: 'om-set-grid om-set-rows' },
             field('Running',
-              choice(!showing(device, 'running') ? 'none' : ['occupancy', 'outlet'].includes(device.runningAs) ? device.runningAs : 'switch',
-                [['switch', 'Switch — on while it runs'], ['outlet', 'Outlet — on while it runs'], ['occupancy', 'Occupancy sensor — taken while it draws'], ['none', 'Not in HomeKit — still on the dashboard']],
+              choice(!showing(device, 'running') ? 'none' : ['occupancy', 'outlet', 'faucet'].includes(device.runningAs) ? device.runningAs : 'switch',
+                [['switch', 'Switch — on while it runs'], ['outlet', 'Outlet — on while it runs'], ['faucet', 'Faucet — on while it runs'], ['occupancy', 'Occupancy sensor — taken while it draws'], ['none', 'Not in HomeKit — still on the dashboard']],
                 (value) => {
                   setSwitch(device, 'running', value !== 'none');
-                  setOrDrop(device, 'runningAs', ['occupancy', 'outlet'].includes(value) ? value : undefined);
+                  setOrDrop(device, 'runningAs', ['occupancy', 'outlet', 'faucet'].includes(value) ? value : undefined);
                   changed();
                 }),
               'Changing it replaces it in HomeKit, with its automations.'),

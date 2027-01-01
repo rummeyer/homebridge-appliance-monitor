@@ -217,8 +217,9 @@ finished, a display staying on or a door opened, set up a
 [phase](#phases) for its power range.
 
 In HomeKit, Running is a switch that is on while the appliance runs, an
-outlet if you prefer its icon, or an occupancy sensor for a desk. It goes off only when the appliance finishes, so
-"when Running turns off" is "when it is done". See
+outlet or faucet if you prefer its icon, or an occupancy sensor for a desk.
+It goes off only when the appliance finishes, so "when Running turns off" is
+"when it is done". See
 [In the Home app](#in-the-home-app).
 
 ### Learning
@@ -473,8 +474,10 @@ tell, to hang automations on:
   once per cycle, when it is done: a notification, a light, an announcement
   on the HomePod. For a desk, Running can be an **occupancy sensor**
   instead: taken while it draws power, free when not. Or an **outlet**, on
-  and in use while the appliance runs, for the outlet's icon. Switch and
-  outlet only show: tapping one switches nothing, and it goes back.
+  and in use while the appliance runs, for the outlet's icon, or a
+  **faucet**, for a washing machine or a dishwasher. Switch, outlet and
+  faucet only show: tapping one switches nothing, and it goes back. The Home
+  app may offer fewer automations for a faucet than for a switch.
   Do not put the Running outlet into a group with the real plug in the Home
   app: the group shows on whenever the plug is, which is always, and tapping
   the group switches the real plug off, mid-cycle.
@@ -963,7 +966,7 @@ config it writes looks like this:
 | `devices[].endpoint` | | The same by endpoint number, for a device without UniqueID. |
 | `devices[].icon` | `outlet` | The icon of its tile in the dashboard's Home look: `tv`, `washer`, `dryer`, `coffee`, `desk-lamp`, `computer` and others — the settings page lists them all. Not shown in HomeKit. |
 | `devices[].partOf` | | Another appliance whose plug also measures this one. It keeps its own figures but stays out of the totals, and draws nothing while that one is off. See [Statistics](#statistics). |
-| `devices[].runningAs` | `switch` | `switch`, `outlet` for the outlet's icon, or `occupancy` for an occupancy sensor (a desk, taken or free). Changing it replaces it in HomeKit, with any automation on it. |
+| `devices[].runningAs` | `switch` | `switch`, `outlet` or `faucet` for its icon, or `occupancy` for an occupancy sensor (a desk, taken or free). Changing it replaces it in HomeKit, with any automation on it. |
 | `devices[].overtimeMinutes` | none | An Overtime occupancy sensor, on once the appliance has been running this many minutes in one go. See [In the Home app](#in-the-home-app). |
 | `devices[].idleMinutes` | none | An Idle occupancy sensor, on once the appliance has not run for this many minutes, whatever it draws; off when it runs again or the plug's relay is switched off. See [In the Home app](#in-the-home-app). |
 | `devices[].idleFrom` | none | A phase's name: Idle counts from the end of the last time that phase ran instead, held while another phase is on and counted again from its end. For an appliance that keeps itself warm. |

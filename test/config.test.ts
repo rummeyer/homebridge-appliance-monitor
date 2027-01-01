@@ -268,8 +268,9 @@ test("settings saved by any version, under today's names; the settings page rena
   assert.equal(scope.ApplianceMigrate!.currentDevice(onPage), false, 'and nothing more to change');
 });
 
-test('Running is a switch or an occupancy sensor, nothing else', () => {
+test('Running is one of the kinds there are, nothing else', () => {
   assert.deepEqual(validateDeviceConfig({ name: 'Desk', runningAs: 'occupancy' }, 0), []);
+  assert.deepEqual(validateDeviceConfig({ name: 'Washer', runningAs: 'faucet' }, 0), []);
   assert.match(validateDeviceConfig({ name: 'Desk', runningAs: 'contact' }, 0)[0]!, /runningAs/);
 });
 

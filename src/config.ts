@@ -71,8 +71,9 @@ export interface DeviceConfig {
   runningSwitch?: boolean;
   /**
    * How Running is shown: a switch (the default), an occupancy sensor, which
-   * reads better for a desk — taken while it draws power, free when not — or
-   * an outlet, for the outlet's icon. All three only show; tapping changes nothing.
+   * reads better for a desk — taken while it draws power, free when not —
+   * an outlet, for the outlet's icon, or a faucet, for what runs with water.
+   * All only show; tapping changes nothing.
    */
   runningAs?: RunningAs;
   /**
@@ -124,8 +125,8 @@ export interface DeviceConfig {
 
 export const MIN_POLL_SECONDS = 2;
 
-export type RunningAs = 'switch' | 'occupancy' | 'outlet';
-export const RUNNING_AS: readonly RunningAs[] = ['switch', 'occupancy', 'outlet'];
+export type RunningAs = 'switch' | 'occupancy' | 'outlet' | 'faucet';
+export const RUNNING_AS: readonly RunningAs[] = ['switch', 'occupancy', 'outlet', 'faucet'];
 
 /** Whether the appliance has a Running switch; the earlier sensor setting counts too. */
 export const showsRunning = (device: DeviceConfig): boolean => currentDevice(device).runningSwitch !== false;

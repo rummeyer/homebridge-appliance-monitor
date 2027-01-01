@@ -6,6 +6,12 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Running can be shown as a **faucet** (`runningAs: "faucet"`), on while the
+  appliance runs, for a washing machine or a dishwasher. Like the outlet, it
+  only shows: tapping it switches nothing.
+
 ### Changed
 
 - `heating-led.js`: heated from 44.8 °C, not 37.8 °C.
