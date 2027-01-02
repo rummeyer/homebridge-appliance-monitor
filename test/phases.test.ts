@@ -467,6 +467,21 @@ test('by difference: a reading at what the heater draws alone, held 1.5 s, is it
   assert.deepEqual([off.from! / S, off.until! / S], [24, 26], 'the pump from 24 s to its fall at 26 s, not on to the heater going off');
 });
 
+test('by difference: a reading at what the heater draws alone is the heater coming on, should the next have the pump on top', () => {
+  // 23.12.2026, 07:55: a heater burst from rest, then a coffee, the heater coming on
+  // beside it: 1213 W, a reading missing, then 1266.
+  const coffee: [number, number][] = [
+    [0, 2.7], [1, 2.8], [4, 761.1], [5, 1217.7], [6, 1217.4], [7, 1214.7], [8, 1213.2], [9, 1212], [10, 267.1], [11, 2.8], [12, 42],
+    [13, 57.9], [14, 57.7], [16, 57.6], [17, 57.4], [18, 57], [19, 162.3], [20, 1213.4], [22, 1266], [23, 1263.8], [24, 1262.4], [25, 1260.7],
+    [26, 1260.2], [27, 1257.4], [28, 1257.8], [29, 1258.3], [30, 1258.2], [31, 1257.9], [32, 54.9], [33, 54.5], [34, 54.4], [36, 52], [37, 6.5],
+    [38, 2.8], [39, 1013.3], [40, 1218.2], [41, 1217.2], [42, 1213.6], [43, 1212.4], [44, 1211.4], [45, 1211], [47, 1211.2], [48, 768], [49, 2.9],
+    [50, 2.8], [51, 2.9], [52, 2.8],
+  ];
+  const changes = track(new PhaseTracker({ ...coffeePhases.pumpe, minSeconds: 2 }), coffee, 60);
+  const ended = changes.filter(({ active }) => !active).map(({ from, until }) => Math.round((until! - from!) / S));
+  assert.deepEqual(ended, [24], 'one coffee, not ended after 6 s');
+});
+
 test('by difference: a pump in the band alone just short of counting the time above, seen stopping beneath the heater, ran all along', () => {
   // As the plug read it on 30.10.2026 at 12:45: the pump alone 2 s, the
   // heater beside it 3 s (1320 W), the pump stopping beneath it (1266 W).

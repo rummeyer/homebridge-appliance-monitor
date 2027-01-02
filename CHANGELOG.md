@@ -6,6 +6,13 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Shot timer messages** told a wrong length now and then, mostly with the
+  milk steaming during or right after a coffee: a heater coming on was taken
+  for the pump stopping, something else changing for its start, and the seconds
+  were lost in which the milk and the heater came on or went off.
+
 ## [1.28.0] – 2027-01-01
 
 ### Added

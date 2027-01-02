@@ -102,15 +102,42 @@ export function runsBySums(samples: Sample[], step: number): { from: number; unt
     if (!on.get(level)) {
       continue;
     }
-    const until = levels[index + 1]?.from ?? level.to;
+    const next = levels[index + 1];
+    const until = next && !on.get(next) ? stoppedAfter(samples, levels, index, step, tolerance) : next?.from ?? level.to;
     const run = runs.at(-1);
     if (run && level.from - run.until <= 2500) {
       run.until = until;
-    } else {
+    } else if (level.count > 1 || on.get(levels.slice(index + 1).find(({ count }) => count > 1)!) !== false) {
+      // Not from a single reading before a level held without the phase: something else changing
+      // (21.12.2026: 1316 W as the heater went off and the milk came on, a coffee of 26 s told as 30).
       runs.push({ from: startedBefore(samples, level.from, step, tolerance), until });
     }
   }
   return runs;
+}
+
+/**
+ * How far on the phase may have run while what it was on top of changed, no level held
+ * (16.12.2026: the heater off and the milk on as a coffee of 18 s ended, told as 15).
+ */
+export const MOVING_MS = 6000;
+
+/**
+ * Where a run really stopped, its last level left as something else came or went: after the last
+ * reading, on the way to the next level held, with the phase on top of that one.
+ */
+function stoppedAfter(samples: Sample[], levels: Held[], index: number, step: number, tolerance: number): number {
+  const level = levels[index]!;
+  const next = levels[index + 1]!;
+  const held = levels.slice(index + 1).find(({ count }) => count > 1);
+  if (held && held.from - level.to <= MOVING_MS) {
+    const moving = samples.filter(({ at }) => at > level.to && at <= held.from);
+    const last = moving.map(({ watts }) => Math.abs(watts - held.watts - step) <= tolerance).lastIndexOf(true);
+    if (last >= 0) {
+      return Math.max(next.from, moving[last + 1]?.at ?? held.from);
+    }
+  }
+  return next.from;
 }
 
 /** How far back the phase on its own may have begun before the first level with it on top. */
@@ -128,7 +155,7 @@ function startedBefore(samples: Sample[], from: number, step: number, tolerance:
   let start = from;
   for (let i = index - 1; i >= 1; i--) {
     const { at, watts } = samples[i]!;
-    if (from - at > ALONE_BEFORE_MS) {
+    if (from - at > ALONE_MOVING_MS || (from - at > ALONE_BEFORE_MS && !moving(samples, i, index))) {
       break;
     }
     // Rest beneath: the lowest reading before it, held a moment back.
@@ -138,6 +165,22 @@ function startedBefore(samples: Sample[], from: number, step: number, tolerance:
     }
   }
   return start;
+}
+
+/**
+ * Further back, as long as nothing was held since: the milk and the heater both coming on over
+ * the phase (17.12.2026: a coffee of 26 s told as 21).
+ */
+export const ALONE_MOVING_MS = 6000;
+
+/** Whether the draw changed from each reading to the next, from one to another: no level held. */
+function moving(samples: Sample[], first: number, last: number): boolean {
+  for (let i = first + 1; i <= last; i++) {
+    if (Math.abs(samples[i]!.watts - samples[i - 1]!.watts) <= SUMS_STEADY_WATTS) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /** How much of the draw is kept to look back over: a coffee and the levels around it. */

@@ -402,7 +402,10 @@ export class PhaseTracker {
     // At what the heater draws alone while the pump counts, a reading held
     // ALONE_HELD_MS is that level, whatever comes next: the heater may go off
     // before a second reading (29.10.2026: a pump stopped beneath it unseen).
-    if (!this.#holding && at - last.at >= ALONE_HELD_MS && this.#pumping() && this.#atAlone(last.watts, at)) {
+    // Not with the pump on top of it in the next: the heater was still coming on
+    // (23.12.2026: 1213 W, a reading missing, then 1266; a coffee of 24 s ended after 6).
+    const onTop = this.#inBand(watts - last.watts);
+    if (!this.#holding && !onTop && at - last.at >= ALONE_HELD_MS && this.#pumping() && this.#atAlone(last.watts, at)) {
       this.#settle(at, last.watts, last.at);
     }
     if (Math.abs(watts - last.watts) > STEADY_WATTS) {
