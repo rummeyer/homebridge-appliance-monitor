@@ -6,6 +6,8 @@ adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.28.1] – 2027-01-02
+
 ### Fixed
 
 - **Shot timer messages** told a wrong length now and then, mostly with the
